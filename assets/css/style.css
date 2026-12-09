@@ -4922,6 +4922,10 @@ main > #contact.contact .contact-orb {
   object-fit: contain;
 }
 
+.detail-viewer--banner.detail-viewer--poster-editorial .poster-editorial-mockup picture {
+  display: contents;
+}
+
 .detail-viewer--banner.detail-viewer--poster-editorial .poster-mockup-controls:not([hidden]) {
   display: contents;
 }
@@ -4964,6 +4968,16 @@ main > #contact.contact .contact-orb {
   border-radius: var(--prism-radius-pill);
   background: rgb(255 255 255 / .94);
   color: var(--prism-ink);
+}
+
+@media (max-width: 1023px) {
+  .detail-viewer--banner.detail-viewer--poster-editorial .poster-editorial-mockup > button {
+    aspect-ratio: 2 / 1;
+  }
+
+  .detail-viewer--banner.detail-viewer--poster-editorial .poster-mockup-controls > span {
+    margin-inline-start: 0;
+  }
 }
 
 @media (min-width: 761px) {

@@ -285,13 +285,28 @@ function setupPosterMockups(fragment, card, title) {
     image.height = Number(editorialMockupHeight);
   }
   const sources = [card.querySelector('[data-editorial-mockup]').dataset.editorialMockup, card.dataset.editorialNextMockup].filter(Boolean);
+  const mobileSources = card.dataset.editorialMobileMockups?.split('|');
+  function createMobileSource(img) {
+    if (!mobileSources) return null;
+    const picture = document.createElement('picture');
+    const source = document.createElement('source');
+    source.media = '(max-width: 1023px)';
+    img.before(picture);
+    picture.append(source, img);
+    return source;
+  }
+  function setMockup(img, mobile, slideIndex) {
+    if (mobile) mobile.srcset = mobileSources[slideIndex];
+    img.src = sources[slideIndex];
+  }
+  const activeMobile = createMobileSource(image);
   const controls = figure.querySelector('.poster-mockup-controls');
   const page = controls.querySelector('[data-mockup-page]');
   const mediaType = card.dataset.modalType === 'banner' ? '배너' : '포스터';
   let index = 0;
   function show(step) {
     index = (index + step + sources.length) % sources.length;
-    image.src = sources[index];
+    setMockup(image, activeMobile, index);
     if (mediaType === '배너') {
       figure.style.setProperty('--banner-slide-ratio', index === 0 ? editorialMockupWidth / editorialMockupHeight : 4);
     }
@@ -306,8 +321,9 @@ function setupPosterMockups(fragment, card, title) {
   incoming.classList.add('poster-slide-incoming');
   incoming.alt = '';
   incoming.hidden = true;
-  incoming.src = sources[1];
   button.append(incoming);
+  const incomingMobile = createMobileSource(incoming);
+  setMockup(incoming, incomingMobile, 1);
   let offset = 0;
   let animating = false;
   const translate = x => `translateX(${x}px)`;
@@ -321,7 +337,7 @@ function setupPosterMockups(fragment, card, title) {
     const finish = () => {
       if (advance) {
         show(direction);
-        incoming.src = sources[(index + 1) % sources.length];
+        setMockup(incoming, incomingMobile, (index + 1) % sources.length);
       }
       incoming.hidden = true;
       image.style.transform = '';
@@ -445,7 +461,7 @@ function renderPosterEditorial(template, info, original, trigger) {
     button.addEventListener('click', () => {
       const source = button.querySelector('img');
       opener = button;
-      image.src = source.src;
+      image.src = source.closest('picture') ? source.currentSrc || source.src : source.src;
       image.alt = source.alt;
       image.style.setProperty('--poster-original-width', (source.naturalWidth || source.width) + 'px');
       setZoom(false);
