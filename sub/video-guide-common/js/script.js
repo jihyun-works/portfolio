@@ -50,6 +50,27 @@
   social.hidden = social.childElementCount === 0;
 })();
 
+(() => {
+  const back = document.querySelector('.video-guide-navigation a:not([data-guide-top])');
+  const fromArchive = location.hash === '#archive-entry';
+  if (!back || (!fromArchive && !history.state?.openedFromArchive)) return;
+
+  // Keep the marker on this history entry without exposing it in the detail URL.
+  if (fromArchive) {
+    const cleanUrl = new URL(location.href);
+    cleanUrl.hash = '';
+    history.replaceState({...history.state, openedFromArchive: true}, '', cleanUrl);
+  }
+
+  back.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.close();
+    // If the browser leaves this tab open, use the link's original destination.
+    window.setTimeout(() => location.assign(back.href), 150);
+  });
+})();
+
 
 (() => {
   const topLink = document.querySelector('[data-guide-top]');

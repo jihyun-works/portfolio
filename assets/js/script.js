@@ -255,7 +255,7 @@ detailViewer.setAttribute('aria-labelledby', 'projectDetailTitle');
 detailLightbox.append(detailViewer);
 modal.append(detailLightbox);
 detailLightbox.addEventListener('click', event => {
-  if (event.target === detailLightbox) closeDetail();
+  if (event.target === detailLightbox) closeDetail(event);
 });
 const viewerDescription = document.getElementById('viewerDescription');
 const projectScope = document.getElementById('projectScope');
@@ -275,7 +275,191 @@ function setBackgroundInert(value) {
   if (value) stopReelPreview();
   document.querySelectorAll('body > header, body > main, body > footer, .skip-link').forEach(el => el.inert = value);
 }
-function showDetail(trigger, {type, title, images, alts = [], info, headingCategory = ''}) {
+function setupPosterMockups(fragment, card, title) {
+  const figure = fragment.querySelector('.poster-editorial-mockup');
+  const button = figure.querySelector('.poster-editorial-image');
+  const image = button.querySelector('img');
+  const {editorialMockupWidth, editorialMockupHeight} = card.dataset;
+  if (editorialMockupWidth && editorialMockupHeight) {
+    image.width = Number(editorialMockupWidth);
+    image.height = Number(editorialMockupHeight);
+  }
+  const sources = [card.querySelector('[data-editorial-mockup]').dataset.editorialMockup, card.dataset.editorialNextMockup].filter(Boolean);
+  const controls = figure.querySelector('.poster-mockup-controls');
+  const page = controls.querySelector('[data-mockup-page]');
+  const mediaType = card.dataset.modalType === 'banner' ? '배너' : '포스터';
+  let index = 0;
+  function show(step) {
+    index = (index + step + sources.length) % sources.length;
+    image.src = sources[index];
+    if (mediaType === '배너') {
+      figure.style.setProperty('--banner-slide-ratio', index === 0 ? editorialMockupWidth / editorialMockupHeight : 4);
+    }
+    image.alt = sources.length > 1 ? `${title} ${mediaType} 목업 ${index + 1}` : `${title} ${mediaType} 목업`;
+    page.textContent = `0${index + 1} / 0${sources.length}`;
+  }
+  show(0);
+  if (sources.length < 2) return;
+
+  controls.hidden = false;
+  const incoming = image.cloneNode();
+  incoming.classList.add('poster-slide-incoming');
+  incoming.alt = '';
+  incoming.hidden = true;
+  incoming.src = sources[1];
+  button.append(incoming);
+  let offset = 0;
+  let animating = false;
+  const translate = x => `translateX(${x}px)`;
+  function position(offset, direction) {
+    incoming.hidden = false;
+    image.style.transform = translate(offset);
+    incoming.style.transform = translate(offset + direction * button.clientWidth);
+  }
+  function slide(direction, advance = true) {
+    if (animating) return;
+    const finish = () => {
+      if (advance) {
+        show(direction);
+        incoming.src = sources[(index + 1) % sources.length];
+      }
+      incoming.hidden = true;
+      image.style.transform = '';
+      incoming.style.transform = '';
+      offset = 0;
+      animating = false;
+    };
+    if (motionPreference.matches || (!advance && !offset)) {
+      finish();
+      return;
+    }
+    animating = true;
+    position(offset, direction);
+    const width = button.clientWidth;
+    const end = advance ? -direction * width : 0;
+    const options = {duration: 400, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'forwards'};
+    const outgoing = image.animate([{transform: translate(offset)}, {transform: translate(end)}], options);
+    const next = incoming.animate([{transform: translate(offset + direction * width)}, {transform: translate(end + direction * width)}], options);
+    next.onfinish = () => {
+      finish();
+      outgoing.cancel();
+      next.cancel();
+    };
+  }
+  figure.querySelectorAll('[data-mockup-step]').forEach(control => {
+    control.addEventListener('click', () => slide(Number(control.dataset.mockupStep)));
+  });
+  figure.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    event.stopPropagation();
+    slide(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+
+  let start = null;
+  let suppressClick = false;
+  button.addEventListener('pointerdown', event => {
+    if (animating || !event.isPrimary || event.button !== 0) return;
+    start = event;
+    suppressClick = false;
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointermove', event => {
+    if (start?.pointerId !== event.pointerId || motionPreference.matches) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    if (!offset && (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy))) return;
+    offset = Math.max(-button.clientWidth, Math.min(button.clientWidth, dx));
+    position(offset, offset < 0 ? 1 : -1);
+  });
+  button.addEventListener('pointerup', event => {
+    if (start?.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    suppressClick = Math.hypot(dx, dy) > 8;
+    const completed = Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy);
+    slide((completed ? dx : offset) < 0 ? 1 : -1, completed);
+  });
+  button.addEventListener('pointercancel', () => {
+    start = null;
+    slide(offset < 0 ? 1 : -1, false);
+  });
+  button.addEventListener('click', event => {
+    if (!animating && (!event.detail || !suppressClick)) return;
+    event.stopImmediatePropagation();
+  }, true);
+}
+
+function renderPosterEditorial(template, info, original, trigger) {
+  const fragment = template.content.cloneNode(true);
+  const {editorialDescriptionEnd, editorialSubtitle, editorialTechniques, editorialOriginalWidth, editorialOriginalHeight} = trigger.dataset;
+  fillTemplateFields(fragment, {...info, descriptionEnd: editorialDescriptionEnd, subtitle: editorialSubtitle});
+  const originalImage = fragment.querySelector('[data-original-poster] img');
+  originalImage.src = original;
+  originalImage.alt = info.title + ' 원본 포스터';
+  if (trigger.dataset.modalType === 'banner') {
+    originalImage.alt = info.title + ' 원본 배너';
+    fragment.querySelector('[data-original-poster]').setAttribute('aria-label', '원본 배너 크게 보기');
+    fragment.querySelector('.poster-editorial-original figcaption').textContent = 'ORIGINAL BANNER';
+    fragment.querySelector('.poster-editorial-mockup button').setAttribute('aria-label', '배너 목업 크게 보기');
+    fragment.querySelector('.poster-editorial-mockup figcaption').hidden = true;
+    fragment.querySelector('.poster-editorial-zoom').setAttribute('aria-label', '배너 이미지 크게 보기');
+  }
+  const height = Number(editorialOriginalHeight || originalImage.getAttribute('height'));
+  const width = Number(editorialOriginalWidth || originalImage.getAttribute('width'));
+  const ratio = width / height;
+  originalImage.width = width;
+  originalImage.height = height;
+  detailViewer.style.setProperty('--poster-original-ratio', ratio);
+  detailViewer.style.setProperty('--poster-original-track', ratio + 'fr');
+  editorialTechniques.split('|').forEach(technique => {
+    const tag = document.createElement('span');
+    tag.textContent = technique;
+    fragment.querySelector('.poster-technique-list').append(tag);
+  });
+  const toolList = fragment.querySelector('[data-editorial-tools]');
+  toolList.append(createProjectToolList(info.tools));
+  if (trigger.dataset.modalType === 'banner') {
+    toolList.parentElement.classList.add('banner-editorial-tools');
+    fragment.querySelector('.poster-editorial').prepend(fragment.querySelector('.poster-editorial-mockup'));
+  }
+  setupPosterMockups(fragment, trigger, info.title);
+
+  // Use the guidebook's fit/original-size dialog pattern for one image at a time.
+  const dialog = fragment.querySelector('dialog');
+  const gallery = dialog.querySelector('.production-gallery');
+  const stage = gallery.querySelector('.production-gallery-stage');
+  const image = stage.querySelector('img');
+  const zoom = dialog.querySelector('[data-zoom]');
+  const close = dialog.querySelector('[data-close]');
+  let opener;
+  function setZoom(enabled) {
+    gallery.classList.toggle('is-zoomed', enabled);
+    zoom.setAttribute('aria-pressed', String(enabled));
+    zoom.textContent = enabled ? '화면에 맞춤' : '원본 크기';
+    stage.tabIndex = enabled ? 0 : -1;
+    stage.scrollTo(0, 0);
+  }
+  fragment.querySelectorAll('.poster-editorial-image').forEach(button => {
+    button.addEventListener('click', () => {
+      const source = button.querySelector('img');
+      opener = button;
+      image.src = source.src;
+      image.alt = source.alt;
+      image.style.setProperty('--poster-original-width', (source.naturalWidth || source.width) + 'px');
+      setZoom(false);
+      dialog.showModal();
+      close.focus();
+    });
+  });
+  zoom.addEventListener('click', () => setZoom(!gallery.classList.contains('is-zoomed')));
+  close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => opener?.focus({preventScroll: true}));
+  return fragment;
+}
+
+function showDetail(trigger, {type, title, images, alts = [], info, headingCategory = '', editorialTemplate}) {
   projectDetailTrigger = trigger;
   overviewScrollTop = modalDialog.scrollTop;
   projectDetailOpen = true;
@@ -287,8 +471,12 @@ function showDetail(trigger, {type, title, images, alts = [], info, headingCateg
   projectDetailCategory.textContent = headingCategory;
   projectDetailCategory.hidden = !headingCategory;
   detailViewer.className = `detail-viewer detail-viewer--${type}`;
+  detailViewer.classList.toggle('detail-viewer--poster-editorial', Boolean(editorialTemplate));
+  projectDetailTitle.closest('.project-detail-heading').classList.toggle('sr-only', Boolean(editorialTemplate));
   detailViewer.append(projectDetailToolbar, projectGallery);
-  if (detailTypesWithInfo.has(type)) {
+  if (editorialTemplate) {
+    detailViewer.append(renderPosterEditorial(editorialTemplate, info, images[0], trigger));
+  } else if (detailTypesWithInfo.has(type)) {
     cardnewsInfo.replaceChildren(document.getElementById('projectCardnewsInfoTemplate').content.cloneNode(true));
     fillTemplateFields(cardnewsInfo, info);
     if (modal.classList.contains('is-archive-detail')) {
@@ -315,10 +503,10 @@ function showDetail(trigger, {type, title, images, alts = [], info, headingCateg
   modal.setAttribute('role', 'presentation');
   modal.removeAttribute('aria-modal');
   projectDetailToolbar.hidden = false;
-  projectGallery.hidden = false;
+  projectGallery.hidden = Boolean(editorialTemplate);
   const showThumbnails = setModalGalleryMode(type, images.length);
   renderModalThumbs(showThumbnails ? images : [], title);
-  renderModalHeroByIndex(0);
+  if (!editorialTemplate) renderModalHeroByIndex(0);
   detailViewer.scrollTop = 0;
   document.getElementById('backToOverview').focus({preventScroll:true});
   applyMediaPreference();
@@ -343,7 +531,7 @@ function openProjectDetail(trigger) {
     }
   });
 }
-function closeDetail() {
+function closeDetail(event) {
   modalHeroMedia.querySelectorAll('video').forEach(video => video.pause());
   modalHeroMedia.replaceChildren();
   modalThumbs.replaceChildren();
@@ -353,11 +541,15 @@ function closeDetail() {
   modalDialog.insertBefore(projectDetailToolbar, modalDynamicBody);
   modalDialog.insertBefore(projectGallery, modalDynamicBody);
   cardnewsContent.remove();
+  detailViewer.querySelector('.poster-editorial')?.remove();
   detailLightbox.hidden = true;
   modalDialog.inert = false;
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   if (activeProject < 0) {
+    if (lastFocusedElement?.matches('#archive-graphic-track > .archive-item')) {
+      lastFocusedElement.classList.toggle('graphic-pointer-return', event?.detail > 0);
+    }
     closeModal();
     modalDialog.hidden = false;
     modal.classList.remove('is-archive-detail');
@@ -507,6 +699,7 @@ function archiveOpen(card, trigger) {
       ...data,
       images,
       alts,
+      editorialTemplate: document.getElementById(card.dataset.editorialTemplate || ''),
       headingCategory: category,
       info: {category, title: data.title, description: data.description, role, tools, keywords, author}
     });
@@ -533,6 +726,11 @@ document.getElementById('prevProject').addEventListener('click', () => openProje
 document.getElementById('nextProject').addEventListener('click', () => openProject(activeProject + 1));
 document.querySelectorAll('.archive-item[data-modal-type]').forEach(card => {
   if (card.matches('button')) card.setAttribute('aria-label', `${card.dataset.modalTitle} 상세 보기`);
+  if (card.matches('#archive-graphic-track > .archive-item')) {
+    const restoreFocusOutline = () => card.classList.remove('graphic-pointer-return');
+    card.addEventListener('blur', restoreFocusOutline);
+    card.addEventListener('keydown', restoreFocusOutline);
+  }
   card.addEventListener('click', event => {
     const trigger = event.target.closest('button');
     if (trigger) archiveOpen(card, trigger);
@@ -558,6 +756,7 @@ modalHeroMedia.addEventListener('touchend', event => {
 modalHeroMedia.addEventListener('touchcancel', () => { modalTouchStart = null; }, {passive:true});
 window.addEventListener('keydown', event => {
   if (!modal.classList.contains('is-open') || document.fullscreenElement?.matches(busanReelSelector)) return;
+  if (event.target.closest?.('.poster-editorial-zoom[open]')) return;
   if (event.key === 'Escape') {event.preventDefault(); if (projectDetailOpen) closeDetail(); else closeModal();}
   if ((activeProject < 0 || projectDetailOpen) && event.key === 'ArrowLeft') {stepModalSlide(-1); applyMediaPreference();}
   if ((activeProject < 0 || projectDetailOpen) && event.key === 'ArrowRight') {stepModalSlide(1); applyMediaPreference();}
@@ -663,12 +862,6 @@ document.querySelectorAll('.archive-item video[data-preview-src]').forEach(video
     video.src = video.dataset.previewSrc;
     video.play().catch(() => {});
   };
-  card.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') playPreview();
-  });
-  card.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse') stopReelPreview(video);
-  });
   card.addEventListener('focus', () => {
     if (card.matches(':focus-visible')) playPreview();
   });
