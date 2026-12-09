@@ -4797,13 +4797,33 @@ main > #contact.contact .contact-orb {
   object-fit: contain;
 }
 
-.archive .video-archive-meta {
-  grid-template-columns: max-content minmax(0, 1fr) clamp(24px, 28%, 88px);
+#film-motion .video-archive-meta {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  column-gap: 4px;
   align-items: start;
+  text-align: left;
 }
 
-.archive .video-archive-meta dd {
+#film-motion .video-archive-meta > :nth-child(2) {
+  justify-self: center;
+}
+
+#film-motion .video-archive-meta > :last-child {
+  justify-self: end;
+}
+
+#film-motion .video-archive-meta dd {
   word-break: keep-all;
+}
+
+@media (min-width: 1280px) {
+  #film-motion .video-archive-meta {
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  }
+
+  #film-motion .video-archive-meta > :nth-child(2) dd {
+    white-space: nowrap;
+  }
 }
 
 .poster-editorial-mockup:has(.poster-mockup-controls:not([hidden])) .poster-editorial-image {
