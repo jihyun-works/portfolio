@@ -4786,15 +4786,29 @@ main > #contact.contact .contact-orb {
   font-size: 12px;
 }
 
-.poster-editorial-info .project-tool-list {
+:is(.poster-editorial-info, .video-archive-meta) .project-tool-list {
   gap: 8px;
 }
 
-.poster-editorial-info .project-tool-icon img {
+:is(.poster-editorial-info, .video-archive-meta) .project-tool-icon img {
   display: block;
   width: 24px;
   height: 24px;
   object-fit: contain;
+}
+
+.archive .video-archive-meta {
+  grid-template-columns: max-content minmax(0, 1fr) clamp(24px, 28%, 88px);
+  align-items: start;
+}
+
+.archive .video-archive-meta dd {
+  word-break: keep-all;
+}
+
+.archive .video-archive-reel-item .video-archive-meta {
+  margin-top: 10px;
+  padding-top: 8px;
 }
 
 .poster-editorial-mockup:has(.poster-mockup-controls:not([hidden])) .poster-editorial-image {
