@@ -4806,11 +4806,6 @@ main > #contact.contact .contact-orb {
   word-break: keep-all;
 }
 
-.archive .video-archive-reel-item .video-archive-meta {
-  margin-top: 10px;
-  padding-top: 8px;
-}
-
 .poster-editorial-mockup:has(.poster-mockup-controls:not([hidden])) .poster-editorial-image {
   position: relative;
   overflow: hidden;
