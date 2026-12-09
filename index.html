@@ -15,6 +15,7 @@
   <link rel="stylesheet"
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="sub/video-guide-common/css/style.css">
   <script src="assets/js/script.js" defer></script>
 </head>
 
@@ -39,7 +40,8 @@
   <main>
     <section class="hero" id="hero" aria-label="김지현 디자인 포트폴리오">
       <h1 class="sr-only">Jihyun Kim Portfolio</h1>
-<video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="metadata" aria-label="김지현 포트폴리오 메인 영상">
+      <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="assets/img/MALLANG_HERO_POSTER.webp" aria-label="김지현 포트폴리오 메인 영상">
+        <source src="assets/video/main-demo.webm" type="video/webm">
         <source src="assets/video/main-demo.mp4" type="video/mp4">
       </video>
       <button class="ambient-video-toggle" type="button" aria-controls="heroVideo" aria-label="Pause video" hidden></button>
@@ -55,7 +57,7 @@
               <video id="profileVideo" autoplay muted loop playsinline preload="metadata" aria-label="프로필 캐릭터 영상">
                 <source src="assets/video/profile-sample.mp4" type="video/mp4">
               </video>
-              <button class="ambient-video-toggle" type="button" aria-controls="profileVideo" aria-label="Pause video" hidden></button>
+              <button class="sr-only profile-playback-control" type="button" aria-controls="profileVideo" aria-label="Pause video" hidden></button>
             </div>
             <figcaption>
               <strong>김지현 · Jihyun Kim</strong>
@@ -161,26 +163,103 @@
       <span class="atmosphere archive-watermark" aria-hidden="true">ARCHIVE</span><span class="atmosphere archive-node" aria-hidden="true"></span>
       <div class="page-width">
         <h2 class="section-label" id="archiveLabel"><span>03</span> Archive</h2>
-        <div class="archive-intro">
-          <p>포스터, 디지털 사이니지, 카드뉴스와 영상으로 확장한 시각 작업을 모았습니다.</p><span>DRAG / SCROLL ↔</span>
-        </div>
-        <div class="archive-row archive-poster">
+        <div class="archive-intro"><p>포스터, 디지털 사이니지, 카드뉴스와 영상으로 확장한 시각 작업을 모았습니다.</p></div>
+        <div class="archive-row video-archive-film" id="film-motion">
           <div class="archive-category">
-            <h3><span>01</span> POSTER</h3>
-            <p>시선이 머무는 한 장의 그래픽 작업입니다.</p><span class="archive-count">02</span>
-            <div class="rail-controls"><button type="button" data-rail-step="-1"
-                aria-label="POSTER 이전 작업">←</button><button type="button" data-rail-step="1"
-                aria-label="POSTER 다음 작업">→</button></div>
+            <h3><span class="archive-category-letter">A</span> FILM &amp; MOTION</h3>
+            <p>가로형 영상으로 이야기와 움직임을 풀어낸 작업입니다.</p>
           </div>
-          <div class="slider-track" tabindex="0" role="region" aria-label="POSTER 가로 스크롤 작업 목록">
+          <div class="video-archive-projects">
+            <article class="video-archive-project">
+              <div class="video-frame video-frame--landscape">
+                <video controls playsinline preload="none" loading="lazy" poster="assets/img/archive/film/modlay-soi-moru-poster.jpg"
+                  aria-label="MODLAY × SOI &amp; MORU 제품 광고 영상">
+                  <source src="assets/video/modlay-soi-moru.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="video-project-info">
+                <p class="project-category">AI PRODUCT COMMERCIAL / BRAND COLLABORATION</p>
+                <h4 class="video-archive-title">MODLAY × SOI &amp; MORU</h4>
+                <p class="video-project-subtitle">Our Little Desk Edition</p>
+                <p class="video-project-description">데스크테리어 브랜드 MODLAY와 소이 &amp; 모루 캐릭터의 협업 컬렉션을 소개하는 AI 제품 광고 영상.</p>
+                <dl class="video-project-meta">
+                  <div><dt>DURATION</dt><dd>51.73초</dd></div>
+                  <div><dt>ROLE</dt><dd>—</dd></div>
+                  <div><dt>TOOLS</dt><dd>—</dd></div>
+                </dl>
+                <a class="text-link video-archive-project-link" href="sub/modlay-film/index.html" target="_blank" rel="noopener"
+                  aria-label="VIEW PROJECT — MODLAY × SOI &amp; MORU (새 탭)">VIEW PROJECT <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="archive-row archive-reel" id="reels-shorts">
+          <div class="archive-category">
+            <h3><span class="archive-category-letter">B</span> REELS &amp; SHORTS</h3>
+            <p>짧은 호흡 안에 메시지와 움직임을 담은 영상 작업입니다.</p>
+            <div class="rail-controls"><button type="button" data-rail-step="-1" disabled
+                aria-label="REELS &amp; SHORTS 이전 작업">←</button><button type="button" data-rail-step="1" disabled
+                aria-label="REELS &amp; SHORTS 다음 작업">→</button></div>
+          </div>
+          <div class="video-archive-reel-content">
+            <div class="slider-track" tabindex="0" role="region" aria-label="REELS &amp; SHORTS 가로 스크롤 작업 목록">
+              <article class="video-archive-reel-item">
+                <a class="archive-item" href="sub/popette-reel/index.html" target="_blank" rel="noopener noreferrer" draggable="false"
+                  aria-label="POPETTE — CHERRY BOMB 상세 보기 (새 탭)">
+                  <video muted loop playsinline preload="none" loading="lazy" poster="assets/img/archive/reels/popette-cherry-bomb-poster.jpg"
+                    data-preview-src="assets/video/popette-cherry-bomb.mp4" aria-label="POPETTE Cherry Bomb 젤리 블러셔 광고 영상"></video>
+                  <span class="play-icon" aria-hidden="true">▶</span><span class="archive-caption"><span
+                      class="caption-meta">AI COMMERCIAL · REELS</span><span class="caption-title">POPETTE — CHERRY BOMB</span></span>
+                </a>
+                <a class="text-link video-archive-project-link" href="sub/popette-reel/index.html" target="_blank" rel="noopener noreferrer"
+                  aria-label="VIEW PROJECT — POPETTE — CHERRY BOMB (새 탭)">VIEW PROJECT <span aria-hidden="true">↗</span></a>
+              </article>
+              <article class="video-archive-reel-item">
+                <a class="archive-item" href="sub/strivo-reel/index.html" target="_blank" rel="noopener noreferrer" draggable="false"
+                  aria-label="STRIVO — SNEAKERS 상세 보기 (새 탭)">
+                  <video muted loop playsinline preload="none" loading="lazy" poster="assets/img/archive/reels/strivo-sneakers-poster.jpg"
+                    data-preview-src="assets/video/strivo-sneakers.mp4" aria-label="STRIVO 스니커즈 광고 영상"></video>
+                  <span class="play-icon" aria-hidden="true">▶</span><span class="archive-caption"><span
+                      class="caption-meta">PRODUCT COMMERCIAL · REELS</span><span class="caption-title">STRIVO — SNEAKERS</span></span>
+                </a>
+                <a class="text-link video-archive-project-link" href="sub/strivo-reel/index.html" target="_blank" rel="noopener noreferrer"
+                  aria-label="VIEW PROJECT — STRIVO — SNEAKERS (새 탭)">VIEW PROJECT <span aria-hidden="true">↗</span></a>
+              </article>
+              <article class="video-archive-reel-item">
+                <a class="archive-item" href="sub/bukangi-reel/index.html" target="_blank" rel="noopener noreferrer" draggable="false"
+                  aria-label="부캉이 택시 상세 보기 (새 탭)">
+                  <video muted loop playsinline preload="none" loading="lazy" poster="assets/img/archive/reels/bukangi-taxi-poster.jpg"
+                    data-preview-src="assets/video/bukangi-taxi.mp4" aria-label="부캉이 택시 부산 동구 관광 홍보 영상"></video>
+                  <span class="play-icon" aria-hidden="true">▶</span><span class="archive-caption"><span
+                      class="caption-meta">TOURISM PROMO · REELS</span><span class="caption-title">부캉이 택시</span></span>
+                </a>
+                <a class="text-link video-archive-project-link" href="sub/bukangi-reel/index.html" target="_blank" rel="noopener noreferrer"
+                  aria-label="VIEW PROJECT — 부캉이 택시 (새 탭)">VIEW PROJECT <span aria-hidden="true">↗</span></a>
+              </article>
+            </div>
+          </div>
+        </div>
+        <div class="archive-row archive-graphics">
+          <div class="archive-category archive-graphics-heading">
+            <h3><span class="archive-category-letter">C</span> GRAPHIC</h3>
+            <div class="rail-controls">
+              <button type="button" data-rail-step="-1" aria-controls="archive-graphic-track" aria-label="그래픽 아카이브 이전 작업" disabled>←</button>
+              <button type="button" data-rail-step="1" aria-controls="archive-graphic-track" aria-label="그래픽 아카이브 다음 작업">→</button>
+            </div>
+          </div>
+          <div class="slider-track" id="archive-graphic-track" tabindex="0" role="region" aria-label="그래픽 아카이브 가로 스크롤 작업 목록">
             <button type="button" class="archive-item" data-modal-type="poster" data-modal-title="POP! DESIGN WEEK 2026"
-              data-modal-role="GRAPHIC POSTER" data-modal-description="컬러와 3D 그래픽을 중심으로 구성한 가상의 디자인 위크 포스터입니다."
+              data-modal-role="GRAPHIC POSTER" data-modal-description="컬러와 3D 그래픽을 중심으로 구성한 가상의 디자인 위크 포스터입니다." data-project-tools="illustrator photoshop chatgpt"
+              data-modal-media="assets/img/archive/poster/poster-01-pop-design-week.jpg"
+              data-modal-alts="POP! DESIGN WEEK 2026 그래픽 포스터"
               aria-describedby="archive-pop-design-week-tools">
-              <img src="assets/img/archive/poster/poster-01-pop-design-week.jpg" alt="POP! DESIGN WEEK 2026 그래픽 포스터"
-                loading="lazy" draggable="false">
-              <span class="archive-caption">
+              <span class="archive-thumbnail">
+                <img src="assets/img/archive/poster/poster-01-pop-design-week.jpg" alt="POP! DESIGN WEEK 2026 그래픽 포스터"
+                  loading="lazy" draggable="false">
+              </span>
+              <span class="archive-overlay">
                 <span class="caption-meta">
-                  <span>GRAPHIC POSTER</span>
+                  <span class="archive-work-type">POSTER</span>
                   <span class="tool-icons" aria-hidden="true">
                     <img src="assets/img/tool_icon/illustrator.svg" alt="" title="Adobe Illustrator" width="20" height="20" draggable="false">
                     <img src="assets/img/tool_icon/photoshop.svg" alt="" title="Adobe Photoshop" width="20" height="20" draggable="false">
@@ -188,17 +267,22 @@
                   </span>
                 </span>
                 <span class="caption-title">POP! DESIGN WEEK 2026</span>
+                <span class="caption-meta">3D GRAPHIC</span>
               </span>
               <span id="archive-pop-design-week-tools" hidden>사용 프로그램 Adobe Illustrator, Adobe Photoshop, ChatGPT</span>
             </button>
             <button type="button" class="archive-item" data-modal-type="poster" data-modal-title="AFTER RAIN"
-              data-modal-role="EDITORIAL POSTER" data-modal-description="비가 그친 도시의 빛과 반사, 여백을 담아낸 포토 에디토리얼 포스터입니다."
+              data-modal-role="EDITORIAL POSTER" data-modal-description="비가 그친 도시의 빛과 반사, 여백을 담아낸 포토 에디토리얼 포스터입니다." data-project-tools="illustrator photoshop chatgpt"
+              data-modal-media="assets/img/archive/poster/poster-02-after-rain.jpg"
+              data-modal-alts="AFTER RAIN 비 내린 도시를 표현한 에디토리얼 포스터"
               aria-describedby="archive-after-rain-tools">
-              <img src="assets/img/archive/poster/poster-02-after-rain.jpg" alt="AFTER RAIN 비 내린 도시를 표현한 에디토리얼 포스터"
-                loading="lazy" draggable="false">
-              <span class="archive-caption">
+              <span class="archive-thumbnail">
+                <img src="assets/img/archive/poster/poster-02-after-rain.jpg" alt="AFTER RAIN 비 내린 도시를 표현한 에디토리얼 포스터"
+                  loading="lazy" draggable="false">
+              </span>
+              <span class="archive-overlay">
                 <span class="caption-meta">
-                  <span>EDITORIAL POSTER</span>
+                  <span class="archive-work-type">POSTER</span>
                   <span class="tool-icons" aria-hidden="true">
                     <img src="assets/img/tool_icon/illustrator.svg" alt="" title="Adobe Illustrator" width="20" height="20" draggable="false">
                     <img src="assets/img/tool_icon/photoshop.svg" alt="" title="Adobe Photoshop" width="20" height="20" draggable="false">
@@ -206,122 +290,98 @@
                   </span>
                 </span>
                 <span class="caption-title">AFTER RAIN</span>
+                <span class="caption-meta">PHOTO EDITORIAL</span>
               </span>
               <span id="archive-after-rain-tools" hidden>사용 프로그램 Adobe Illustrator, Adobe Photoshop, ChatGPT</span>
             </button>
-          </div>
-        </div>
-        <div class="archive-row archive-banner">
-          <div class="archive-category">
-            <h3><span>02</span> DIGITAL SIGNAGE</h3>
-            <p>행사 안내와 제품 광고를 위한 디지털 사이니지 작업입니다.</p><span class="archive-count">02</span>
-            <div class="rail-controls"><button type="button" data-rail-step="-1"
-                aria-label="디지털 사이니지 이전 작업">←</button><button type="button" data-rail-step="1"
-                aria-label="디지털 사이니지 다음 작업">→</button></div>
-          </div>
-          <div class="slider-track" tabindex="0" role="region" aria-label="디지털 사이니지 가로 스크롤 작업 목록">
             <button type="button" class="archive-item" data-modal-type="banner" data-modal-title="MARATHON EVENT — 21.0975KM"
-              data-modal-role="DIGITAL SIGNAGE · SPORTS EVENT" data-modal-description="도심 하프마라톤을 주제로, 먼 거리에서도 빠르게 정보를 인지할 수 있도록 구성한 스포츠 이벤트 디지털 사이니지입니다."
+              data-modal-role="DIGITAL SIGNAGE · SPORTS EVENT" data-modal-description="도심 하프마라톤을 주제로, 먼 거리에서도 빠르게 정보를 인지할 수 있도록 구성한 스포츠 이벤트 디지털 사이니지입니다." data-project-tools="figma chatgpt"
+              data-modal-media="assets/img/archive/banner/banner-01-marathon-event.jpg"
+              data-modal-alts="도시를 가르는 21.0975KM 마라톤 이벤트 디지털 사이니지"
               aria-describedby="archive-marathon-event-tools">
-              <img src="assets/img/archive/banner/banner-01-marathon-event.jpg" alt="도시를 가르는 21.0975KM 마라톤 이벤트 디지털 사이니지"
-                loading="lazy" draggable="false">
-              <span class="archive-caption">
+              <span class="archive-thumbnail">
+                <img src="assets/img/archive/banner/banner-01-marathon-event.jpg" alt="도시를 가르는 21.0975KM 마라톤 이벤트 디지털 사이니지"
+                  loading="lazy" draggable="false">
+              </span>
+              <span class="archive-overlay">
                 <span class="caption-meta">
-                  <span>DIGITAL SIGNAGE · SPORTS EVENT</span>
+                  <span class="archive-work-type">BANNER</span>
                   <span class="tool-icons" aria-hidden="true">
                     <img src="assets/img/tool_icon/figma.svg" alt="" title="Figma" width="20" height="20" draggable="false">
                     <img src="assets/img/tool_icon/chatgpt.svg" alt="" title="ChatGPT" width="20" height="20" draggable="false">
                   </span>
                 </span>
                 <span class="caption-title">MARATHON EVENT — 21.0975KM</span>
+                <span class="caption-meta">DIGITAL SIGNAGE · SPORTS EVENT</span>
               </span>
               <span id="archive-marathon-event-tools" hidden>사용 프로그램 Figma, ChatGPT</span>
             </button>
             <button type="button" class="archive-item" data-modal-type="banner" data-modal-title="SOFT VEIL — DAILY SERUM"
-              data-modal-role="RETAIL DISPLAY · PRODUCT AD" data-modal-description="세럼 제품과 짧은 카피를 중심으로 구성한 뷰티 브랜드용 리테일 디지털 디스플레이 광고입니다."
+              data-modal-role="RETAIL DISPLAY · PRODUCT AD" data-modal-description="세럼 제품과 짧은 카피를 중심으로 구성한 뷰티 브랜드용 리테일 디지털 디스플레이 광고입니다." data-project-tools="figma chatgpt"
+              data-modal-media="assets/img/archive/banner/banner-02-soft-veil.jpg"
+              data-modal-alts="SOFT VEIL DAILY SERUM 화장품 디지털 디스플레이 광고"
               aria-describedby="archive-soft-veil-tools">
-              <img src="assets/img/archive/banner/banner-02-soft-veil.jpg" alt="SOFT VEIL DAILY SERUM 화장품 디지털 디스플레이 광고"
-                loading="lazy" draggable="false">
-              <span class="archive-caption">
+              <span class="archive-thumbnail">
+                <img src="assets/img/archive/banner/banner-02-soft-veil.jpg" alt="SOFT VEIL DAILY SERUM 화장품 디지털 디스플레이 광고"
+                  loading="lazy" draggable="false">
+              </span>
+              <span class="archive-overlay">
                 <span class="caption-meta">
-                  <span>RETAIL DISPLAY · PRODUCT AD</span>
+                  <span class="archive-work-type">BANNER</span>
                   <span class="tool-icons" aria-hidden="true">
                     <img src="assets/img/tool_icon/figma.svg" alt="" title="Figma" width="20" height="20" draggable="false">
                     <img src="assets/img/tool_icon/chatgpt.svg" alt="" title="ChatGPT" width="20" height="20" draggable="false">
                   </span>
                 </span>
                 <span class="caption-title">SOFT VEIL — DAILY SERUM</span>
+                <span class="caption-meta">RETAIL DISPLAY · PRODUCT AD</span>
               </span>
               <span id="archive-soft-veil-tools" hidden>사용 프로그램 Figma, ChatGPT</span>
             </button>
-          </div>
-        </div>
-        <div class="archive-row archive-cardnews">
-          <div class="archive-category">
-            <h3><span>03</span> CARD NEWS</h3>
-            <p>정보를 읽기 쉬운 흐름으로 구성한 카드뉴스 작업입니다.</p><span class="archive-count">02</span>
-            <div class="rail-controls"><button type="button" data-rail-step="-1"
-                aria-label="CARD NEWS 이전 작업">←</button><button type="button" data-rail-step="1"
-                aria-label="CARD NEWS 다음 작업">→</button></div>
-          </div>
-          <div class="slider-track" tabindex="0" role="region" aria-label="CARD NEWS 가로 스크롤 작업 목록">
-            <article class="archive-item overview-item" data-modal-type="cardnews" data-modal-title="MY PORTFOLIO SPACE"
+            <button type="button" class="archive-item" data-modal-type="cardnews" data-modal-title="MY PORTFOLIO SPACE"
               data-modal-role="PORTFOLIO · CARD NEWS" data-modal-description="개인 포트폴리오 사이트의 콘셉트와 주요 구성을 소개하는 5장 카드뉴스입니다."
               data-project-tools="chatgpt canva" data-detail-keywords="Portfolio · Web Design" data-detail-author="Jihyun Kim"
               data-modal-alts="MY PORTFOLIO SPACE 카드뉴스 — Intro|MY PORTFOLIO SPACE 카드뉴스 — Portfolio Concept|MY PORTFOLIO SPACE 카드뉴스 — Hero|MY PORTFOLIO SPACE 카드뉴스 — Work|MY PORTFOLIO SPACE 카드뉴스 — Explore"
-              data-modal-images="assets/img/archive/card-news/card-news-01-01-intro.jpg|assets/img/archive/card-news/card-news-01-02-concept.jpg|assets/img/archive/card-news/card-news-01-03-hero.jpg|assets/img/archive/card-news/card-news-01-04-work.jpg|assets/img/archive/card-news/card-news-01-05-explore.jpg">
-              <h4>MY PORTFOLIO SPACE</h4>
-              <p class="overview-description">PORTFOLIO · CARD NEWS</p>
-              <button type="button" class="overview-image team-cardnews project-media-action" aria-label="MY PORTFOLIO SPACE 상세 보기">
+              data-modal-images="assets/img/archive/card-news/card-news-01-01-intro.jpg|assets/img/archive/card-news/card-news-01-02-concept.jpg|assets/img/archive/card-news/card-news-01-03-hero.jpg|assets/img/archive/card-news/card-news-01-04-work.jpg|assets/img/archive/card-news/card-news-01-05-explore.jpg"
+              aria-describedby="archive-portfolio-space-tools">
+              <span class="archive-thumbnail">
                 <img src="assets/img/archive/card-news/card-news-01-01-intro.jpg" alt="MY PORTFOLIO SPACE 포트폴리오 소개 카드뉴스 표지" loading="lazy" draggable="false">
-              </button>
-              <div class="overview-item-footer">
-                <span class="caption-meta">5 Slides
-                  <span class="tool-icons" role="img" aria-label="사용 프로그램 ChatGPT, Canva">
-                    <img src="assets/img/tool_icon/chatgpt.svg" alt="" title="ChatGPT" width="20" height="20" draggable="false" aria-hidden="true">
-                    <img src="assets/img/tool_icon/canva circle logo.svg" alt="" title="Canva" width="20" height="20" draggable="false" aria-hidden="true">
+              </span>
+              <span class="archive-overlay">
+                <span class="caption-meta">
+                  <span class="archive-work-type">CARD NEWS</span>
+                  <span class="tool-icons" aria-hidden="true">
+                    <img src="assets/img/tool_icon/chatgpt.svg" alt="" title="ChatGPT" width="20" height="20" draggable="false">
+                    <img src="assets/img/tool_icon/canva circle logo.svg" alt="" title="Canva" width="20" height="20" draggable="false">
                   </span>
                 </span>
-                <button type="button" class="text-link overview-action" aria-label="VIEW CARD NEWS — MY PORTFOLIO SPACE">VIEW CARD NEWS <span aria-hidden="true">↗</span></button>
-              </div>
-            </article>
-            <article class="archive-item overview-item" data-modal-type="cardnews" data-modal-title="FONT &amp; BRAND MOOD"
+                <span class="caption-title">MY PORTFOLIO SPACE</span>
+                <span class="caption-meta">PORTFOLIO · 5 Slides</span>
+              </span>
+              <span id="archive-portfolio-space-tools" hidden>사용 프로그램 ChatGPT, Canva</span>
+            </button>
+            <button type="button" class="archive-item" data-modal-type="cardnews" data-modal-title="FONT &amp; BRAND MOOD"
               data-modal-role="CARD NEWS" data-modal-description="폰트 선택에 따라 달라지는 브랜드 인상과 분위기를 정리한 6장 카드뉴스입니다."
               data-project-tools="chatgpt figma" data-detail-keywords="Typography · Branding" data-detail-author="Jihyun Kim"
               data-modal-alts="FONT &amp; BRAND MOOD 카드뉴스 — Cover|FONT &amp; BRAND MOOD 카드뉴스 — Same Words Different Mood|FONT &amp; BRAND MOOD 카드뉴스 — Serif|FONT &amp; BRAND MOOD 카드뉴스 — Sans Serif|FONT &amp; BRAND MOOD 카드뉴스 — Display Rounded|FONT &amp; BRAND MOOD 카드뉴스 — Font Checklist"
-              data-modal-images="assets/img/archive/card-news/card-news-02-01-cover.jpg|assets/img/archive/card-news/card-news-02-02-compare.jpg|assets/img/archive/card-news/card-news-02-03-serif.jpg|assets/img/archive/card-news/card-news-02-04-sans-serif.jpg|assets/img/archive/card-news/card-news-02-05-display-rounded.jpg|assets/img/archive/card-news/card-news-02-06-conclusion.jpg">
-              <h4>FONT &amp; BRAND MOOD</h4>
-              <p class="overview-description">TYPOGRAPHY · CARD NEWS</p>
-              <button type="button" class="overview-image team-cardnews project-media-action" aria-label="FONT &amp; BRAND MOOD 상세 보기">
+              data-modal-images="assets/img/archive/card-news/card-news-02-01-cover.jpg|assets/img/archive/card-news/card-news-02-02-compare.jpg|assets/img/archive/card-news/card-news-02-03-serif.jpg|assets/img/archive/card-news/card-news-02-04-sans-serif.jpg|assets/img/archive/card-news/card-news-02-05-display-rounded.jpg|assets/img/archive/card-news/card-news-02-06-conclusion.jpg"
+              aria-describedby="archive-font-brand-mood-tools">
+              <span class="archive-thumbnail">
                 <img src="assets/img/archive/card-news/card-news-02-01-cover.jpg" alt="FONT &amp; BRAND MOOD 타이포그래피 카드뉴스 표지" loading="lazy" draggable="false">
-              </button>
-              <div class="overview-item-footer">
-                <span class="caption-meta">6 Slides
-                  <span class="tool-icons" role="img" aria-label="사용 프로그램 ChatGPT, Figma">
-                    <img src="assets/img/tool_icon/chatgpt.svg" alt="" title="ChatGPT" width="20" height="20" draggable="false" aria-hidden="true">
-                    <img src="assets/img/tool_icon/figma.svg" alt="" title="Figma" width="20" height="20" draggable="false" aria-hidden="true">
+              </span>
+              <span class="archive-overlay">
+                <span class="caption-meta">
+                  <span class="archive-work-type">CARD NEWS</span>
+                  <span class="tool-icons" aria-hidden="true">
+                    <img src="assets/img/tool_icon/chatgpt.svg" alt="" title="ChatGPT" width="20" height="20" draggable="false">
+                    <img src="assets/img/tool_icon/figma.svg" alt="" title="Figma" width="20" height="20" draggable="false">
                   </span>
                 </span>
-                <button type="button" class="text-link overview-action" aria-label="VIEW CARD NEWS — FONT &amp; BRAND MOOD">VIEW CARD NEWS <span aria-hidden="true">↗</span></button>
-              </div>
-            </article>
-          </div>
-        </div>
-        <div class="archive-row archive-reel">
-          <div class="archive-category">
-            <h3><span>04</span> REELS & VIDEO</h3>
-            <p>짧은 호흡 안에 메시지와 움직임을 담은 영상 작업입니다.</p><span class="archive-count">01</span>
-            <div class="rail-controls"><button type="button" data-rail-step="-1" disabled
-                aria-label="REELS & VIDEO 이전 작업">←</button><button type="button" data-rail-step="1" disabled
-                aria-label="REELS & VIDEO 다음 작업">→</button></div>
-          </div>
-          <div class="slider-track" tabindex="0" role="region" aria-label="REELS & VIDEO 가로 스크롤 작업 목록">
-<button type="button" class="archive-item" data-modal-type="default" data-modal-title="POPETTE — CHERRY BOMB"
-              data-modal-role="AI COMMERCIAL · REELS" data-modal-description="젤리 블러셔 Cherry Bomb의 질감과 컬러를 짧고 위트 있게 표현한 AI 기반 제품 광고 영상입니다."><video muted loop playsinline preload="none" poster="assets/img/archive/reels/popette-cherry-bomb-poster.jpg"
-                aria-label="POPETTE Cherry Bomb 젤리 블러셔 광고 영상">
-                <source src="assets/video/popette-cherry-bomb.mp4" type="video/mp4">
-              </video><span class="play-icon" aria-hidden="true">▶</span><span class="archive-caption"><span
-                  class="caption-meta">AI COMMERCIAL · REELS</span><span class="caption-title">POPETTE — CHERRY BOMB</span></span></button>
+                <span class="caption-title">FONT &amp; BRAND MOOD</span>
+                <span class="caption-meta">TYPOGRAPHY · 6 Slides</span>
+              </span>
+              <span id="archive-font-brand-mood-tools" hidden>사용 프로그램 ChatGPT, Figma</span>
+            </button>
           </div>
         </div>
       </div>
@@ -338,7 +398,7 @@
           </div>
 <div class="contact-links"><a class="text-link" href="mailto:jhk.jihyunkim@gmail.com">EMAIL <span
                 aria-hidden="true">↗</span></a><a class="text-link" href="https://www.instagram.com/jihyun.works/"
-              target="_blank" rel="noopener noreferrer">INSTAGRAM <span aria-hidden="true">↗</span></a><a
+              target="_blank" rel="noopener noreferrer">INSTAGRAM <span aria-hidden="true">↗</span></a><a class="text-link" href="https://www.youtube.com/@jihyun_works" target="_blank" rel="noopener noreferrer">YOUTUBE <span aria-hidden="true">↗</span></a><a
               class="text-link" href="https://github.com/jihyun-works" target="_blank" rel="noopener noreferrer">GITHUB
               <span aria-hidden="true">↗</span></a></div>
         </div>
@@ -351,8 +411,7 @@
     aria-hidden="true" inert>
     <div class="modal-dialog">
       <div class="viewer-bar project-modal-topbar"><span id="viewerIndex" class="project-eyebrow">PROJECT /
-          01</span><button class="modal-close text-link project-modal-close" type="button" aria-label="프로젝트 뷰어 닫기">CLOSE
-          <span aria-hidden="true">×</span></button></div>
+          01</span><button class="modal-close text-link project-modal-close" type="button" aria-label="프로젝트 뷰어 닫기"><span aria-hidden="true">×</span></button></div>
       <header class="viewer-header project-modal-intro">
         <h2 id="viewerTitle"></h2>
         <p id="viewerDescription" class="project-intro" hidden></p>
@@ -370,8 +429,7 @@
           </div>
         </div>
       </header>
-      <div class="project-detail-toolbar" hidden><button class="text-link" type="button" id="backToOverview">CLOSE
-          ×</button>
+      <div class="project-detail-toolbar" hidden><button class="text-link" type="button" id="backToOverview" aria-label="상세 보기 닫기"><span class="detail-close-label" aria-hidden="true">CLOSE </span><span aria-hidden="true">×</span></button>
         <div class="project-detail-heading">
           <p class="project-detail-category" id="projectDetailCategory" hidden></p>
           <h3 id="projectDetailTitle" tabindex="-1"></h3>
@@ -483,29 +541,34 @@
                 href="https://jihyun-works.github.io/select-busan/" target="_blank" rel="noopener noreferrer">VISIT
                 WEBSITE <span aria-hidden="true">↗</span></a></div>
           </article>
-          <article data-project-tools="photoshop chatgpt canva" class="overview-item ">
-            <h4>CARD NEWS</h4>
-            <p class="overview-description">Visual Content</p>
-            <div class="overview-image team-cardnews"><img src="assets/img/work/card-news/select-busan-card-news-01-00-cover.jpg"
-                alt="CARD NEWS" loading="lazy"></div>
-            <div class="overview-item-footer"><button type="button"
-                class="text-link overview-action" data-project-detail="CARD NEWS"
-                data-detail-images="assets/img/work/card-news/select-busan-card-news-01-01.jpg|assets/img/work/card-news/select-busan-card-news-01-02.jpg|assets/img/work/card-news/select-busan-card-news-01-03.jpg|assets/img/work/card-news/select-busan-card-news-01-04.jpg|assets/img/work/card-news/select-busan-card-news-01-05.jpg|assets/img/work/card-news/select-busan-card-news-01-06.jpg|assets/img/work/card-news/select-busan-card-news-01-07.jpg|assets/img/work/card-news/select-busan-card-news-01-08.jpg"
-                data-detail-type="cardnews" data-detail-thumbnail="assets/img/work/card-news/select-busan-card-news-01-00-cover.jpg"
-                data-detail-title="Collection Guide Card News"
-                data-detail-description="SELECT BUSAN의 지역 선택부터 방문·수집·발견·리워드까지, 서비스 경험의 흐름을 단계별로 소개한 카드뉴스입니다."
-                data-detail-keywords="Team Project · Card News · Service Flow"
-                data-detail-author="Jihyun Kim">VIEW CARD NEWS <span aria-hidden="true">↗</span></button></div>
-          </article>
-          <article class="overview-item ">
-            <h4>REEL</h4>
-            <p class="overview-description">Motion · Social Content</p>
-            <div class="overview-image team-reel"><video controls playsinline preload="metadata" aria-label="REEL">
-                <source src="assets/video/select-busan-reel-01.mp4" type="video/mp4">
-              </video></div>
-            <div class="overview-item-footer"><button type="button" class="text-link overview-action"
-                data-project-detail="REEL">VIEW REEL <span aria-hidden="true">↗</span></button></div>
-          </article>
+          <div class="busan-my-media-grid">
+            <article data-project-tools="photoshop chatgpt canva" class="overview-item busan-media-item">
+              <h4>CARD NEWS 01</h4>
+              <p class="overview-description">Visual Content</p>
+              <div class="overview-image team-cardnews"><img src="assets/img/work/card-news/select-busan-card-news-01-00-cover.jpg"
+                  alt="CARD NEWS" loading="lazy" width="1440" height="810"></div>
+              <div class="overview-item-footer"><button type="button"
+                  class="text-link overview-action" data-project-detail="CARD NEWS"
+                  data-detail-images="assets/img/work/card-news/select-busan-card-news-01-01.jpg|assets/img/work/card-news/select-busan-card-news-01-02.jpg|assets/img/work/card-news/select-busan-card-news-01-03.jpg|assets/img/work/card-news/select-busan-card-news-01-04.jpg|assets/img/work/card-news/select-busan-card-news-01-05.jpg|assets/img/work/card-news/select-busan-card-news-01-06.jpg|assets/img/work/card-news/select-busan-card-news-01-07.jpg|assets/img/work/card-news/select-busan-card-news-01-08.jpg"
+                  data-detail-type="cardnews" data-detail-thumbnail="assets/img/work/card-news/select-busan-card-news-01-00-cover.jpg"
+                  data-detail-title="Collection Guide Card News"
+                  data-detail-description="SELECT BUSAN의 지역 선택부터 방문·수집·발견·리워드까지, 서비스 경험의 흐름을 단계별로 소개한 카드뉴스입니다."
+                  data-detail-keywords="Team Project · Card News · Service Flow"
+                  data-detail-author="Jihyun Kim">VIEW CARD NEWS <span aria-hidden="true">↗</span></button></div>
+            </article>
+            <article class="overview-item busan-media-item">
+              <h4>REEL 01</h4>
+              <p class="overview-description">Motion · Social Content</p>
+              <div class="overview-image team-reel"><video controls playsinline preload="none" tabindex="0" data-busan-reel
+                  poster="assets/img/work/select-busan-reel-01-poster.jpg" aria-label="REEL 01">
+                  <source src="assets/video/select-busan-reel-01.mp4" type="video/mp4">
+                </video>
+                <button class="play-icon busan-reel-play" type="button" data-busan-reel-play aria-label="REEL 01 재생">
+                  <span aria-hidden="true">▶</span>
+                </button>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
       <section class="project-overview-section project-guides">
@@ -543,59 +606,66 @@
         <h3>TEAM ARCHIVE</h3>
         <p class="overview-description">팀원들이 제작한 Card News와 Reels</p>
         <div class="team-media-grid">
-          <article data-project-tools="photoshop chatgpt canva" class="overview-item ">
-            <h4>CARD NEWS 02</h4>
-            <p class="overview-description">Visual Content</p>
-            <div class="overview-image team-cardnews"><img src="assets/img/work/card-news/select-busan-card-news-02-00-cover.jpg"
-                alt="CARD NEWS 02 by Hyeyoung Ahn" loading="lazy"></div>
-            <p class="team-author">by Hyeyoung Ahn</p>
-            <div class="overview-item-footer"><button type="button"
-                class="text-link overview-action" data-project-detail="CARD NEWS 02 · by Hyeyoung Ahn"
-                data-detail-images="assets/img/work/card-news/select-busan-card-news-02-01.jpg|assets/img/work/card-news/select-busan-card-news-02-02.jpg|assets/img/work/card-news/select-busan-card-news-02-03.jpg|assets/img/work/card-news/select-busan-card-news-02-04.jpg|assets/img/work/card-news/select-busan-card-news-02-05.jpg"
-                data-detail-type="cardnews" data-detail-thumbnail="assets/img/work/card-news/select-busan-card-news-02-00-cover.jpg"
-                data-detail-title="Brand Experience Card News"
-                data-detail-description="캠페인 참여 방법과 주요 혜택을 정리한 정보형 카드뉴스입니다."
-                data-detail-keywords="Team Project · Character · Travel" data-detail-author="Hyeyoung Ahn">VIEW CARD
-                NEWS <span aria-hidden="true">↗</span></button></div>
-          </article>
-          <article data-project-tools="photoshop chatgpt canva" class="overview-item ">
-            <h4>CARD NEWS 03</h4>
-            <p class="overview-description">Visual Content</p>
-            <div class="overview-image team-cardnews"><img src="assets/img/work/card-news/select-busan-card-news-03-00-cover.jpg"
-                alt="CARD NEWS 03 by Juhee Lee" loading="lazy"></div>
-            <p class="team-author">by Juhee Lee</p>
-            <div class="overview-item-footer"><button type="button"
-                class="text-link overview-action" data-project-detail="CARD NEWS 03 · by Juhee Lee"
-                data-detail-images="assets/img/work/card-news/select-busan-card-news-03-01.jpg|assets/img/work/card-news/select-busan-card-news-03-02.jpg|assets/img/work/card-news/select-busan-card-news-03-03.jpg|assets/img/work/card-news/select-busan-card-news-03-04.jpg"
-                data-detail-type="cardnews" data-detail-thumbnail="assets/img/work/card-news/select-busan-card-news-03-00-cover.jpg"
-                data-detail-title="Collect Busan Campaign Card News"
-                data-detail-description="브랜드와 관련된 유용한 팁을 친근하게 전달하는 카드뉴스입니다."
-                data-detail-keywords="Team Project · Busan · Campaign" data-detail-author="Juhee Lee">VIEW CARD NEWS <span
-                  aria-hidden="true">↗</span></button></div>
-          </article>
-          <article class="overview-item ">
-            <h4>REEL 02</h4>
-            <p class="overview-description">Motion · Social Content</p>
-            <div class="overview-image team-reel"><video controls playsinline preload="metadata"
-                aria-label="REEL 02 by Hyeyoung Ahn">
-                <source src="assets/video/select-busan-reel-02.mp4" type="video/mp4">
-              </video></div>
-            <p class="team-author">by Hyeyoung Ahn</p>
-            <div class="overview-item-footer"><button type="button" class="text-link overview-action"
-                data-project-detail="REEL 02 · by Hyeyoung Ahn">VIEW REEL <span aria-hidden="true">↗</span></button>
+          <section class="team-member" aria-labelledby="busan-team-member-1">
+            <p class="team-member-title" id="busan-team-member-1">TEAM MEMBER 1</p>
+            <div class="team-member-media">
+              <article data-project-tools="photoshop chatgpt canva" class="overview-item busan-media-item">
+                <h4>CARD NEWS 02</h4>
+                <div class="overview-image team-cardnews"><img src="assets/img/work/card-news/select-busan-card-news-02-00-cover.jpg"
+                    alt="CARD NEWS 02 by Hyeyoung Ahn" loading="lazy" width="1672" height="941"></div>
+                <div class="overview-item-footer"><button type="button"
+                    class="text-link overview-action" data-project-detail="CARD NEWS 02 · by Hyeyoung Ahn"
+                    data-detail-images="assets/img/work/card-news/select-busan-card-news-02-01.jpg|assets/img/work/card-news/select-busan-card-news-02-02.jpg|assets/img/work/card-news/select-busan-card-news-02-03.jpg|assets/img/work/card-news/select-busan-card-news-02-04.jpg|assets/img/work/card-news/select-busan-card-news-02-05.jpg"
+                    data-detail-type="cardnews" data-detail-thumbnail="assets/img/work/card-news/select-busan-card-news-02-00-cover.jpg"
+                    data-detail-title="Brand Experience Card News"
+                    data-detail-description="캠페인 참여 방법과 주요 혜택을 정리한 정보형 카드뉴스입니다."
+                    data-detail-keywords="Team Project · Character · Travel" data-detail-author="Hyeyoung Ahn">VIEW CARD
+                    NEWS <span aria-hidden="true">↗</span></button></div>
+              </article>
+              <article class="overview-item busan-media-item team-member-reel">
+                <h4>REEL 02</h4>
+                <div class="overview-image team-reel"><video controls playsinline preload="none" tabindex="0" data-busan-reel
+                    poster="assets/img/work/select-busan-reel-02-poster.jpg" aria-label="REEL 02 by Hyeyoung Ahn">
+                    <source src="assets/video/select-busan-reel-02.mp4" type="video/mp4">
+                  </video>
+                  <button class="play-icon busan-reel-play" type="button" data-busan-reel-play aria-label="REEL 02 재생">
+                    <span aria-hidden="true">▶</span>
+                  </button>
+                </div>
+              </article>
             </div>
-          </article>
-          <article class="overview-item ">
-            <h4>REEL 03</h4>
-            <p class="overview-description">Motion · Social Content</p>
-            <div class="overview-image team-reel"><video controls playsinline preload="metadata"
-                aria-label="REEL 03 by Juhee Lee">
-                <source src="assets/video/select-busan-reel-03.mp4" type="video/mp4">
-              </video></div>
+            <p class="team-author">by Hyeyoung Ahn</p>
+          </section>
+          <section class="team-member" aria-labelledby="busan-team-member-2">
+            <p class="team-member-title" id="busan-team-member-2">TEAM MEMBER 2</p>
+            <div class="team-member-media">
+              <article data-project-tools="photoshop chatgpt canva" class="overview-item busan-media-item">
+                <h4>CARD NEWS 03</h4>
+                <div class="overview-image team-cardnews"><img src="assets/img/work/card-news/select-busan-card-news-03-00-cover.jpg"
+                    alt="CARD NEWS 03 by Juhee Lee" loading="lazy" width="1280" height="720"></div>
+                <div class="overview-item-footer"><button type="button"
+                    class="text-link overview-action" data-project-detail="CARD NEWS 03 · by Juhee Lee"
+                    data-detail-images="assets/img/work/card-news/select-busan-card-news-03-01.jpg|assets/img/work/card-news/select-busan-card-news-03-02.jpg|assets/img/work/card-news/select-busan-card-news-03-03.jpg|assets/img/work/card-news/select-busan-card-news-03-04.jpg"
+                    data-detail-type="cardnews" data-detail-thumbnail="assets/img/work/card-news/select-busan-card-news-03-00-cover.jpg"
+                    data-detail-title="Collect Busan Campaign Card News"
+                    data-detail-description="브랜드와 관련된 유용한 팁을 친근하게 전달하는 카드뉴스입니다."
+                    data-detail-keywords="Team Project · Busan · Campaign" data-detail-author="Juhee Lee">VIEW CARD NEWS <span
+                      aria-hidden="true">↗</span></button></div>
+              </article>
+              <article class="overview-item busan-media-item team-member-reel">
+                <h4>REEL 03</h4>
+                <div class="overview-image team-reel"><video controls playsinline preload="none" tabindex="0" data-busan-reel
+                    poster="assets/img/work/select-busan-reel-03-poster.jpg" aria-label="REEL 03 by Juhee Lee">
+                    <source src="assets/video/select-busan-reel-03.mp4" type="video/mp4">
+                  </video>
+                  <button class="play-icon busan-reel-play" type="button" data-busan-reel-play aria-label="REEL 03 재생">
+                    <span aria-hidden="true">▶</span>
+                  </button>
+                </div>
+              </article>
+            </div>
             <p class="team-author">by Juhee Lee</p>
-            <div class="overview-item-footer"><button type="button" class="text-link overview-action"
-                data-project-detail="REEL 03 · by Juhee Lee">VIEW REEL <span aria-hidden="true">↗</span></button></div>
-          </article>
+          </section>
         </div>
       </section>
     </div>
@@ -606,6 +676,7 @@
       <h3 data-field="title"></h3>
       <p data-field="description"></p>
     </div>
+    <div class="modal-meta-card"><strong>Role</strong><span data-field="role"></span></div>
     <div class="modal-meta-card"><strong>Tools</strong><span data-field="tools"></span></div>
     <div class="modal-meta-card"><strong>Keywords</strong>
       <div class="modal-tag-list" data-list="keywords"></div>

@@ -10,10 +10,10 @@ const siteHeader = document.getElementById('siteHeader');
     const modalPageIndicator = document.getElementById('modalPageIndicator');
 
     const modalTemplate = document.getElementById('modalTemplateDefault');
+    const detailTypesWithInfo = new Set(['cardnews', 'poster', 'banner']);
 
     let lastFocusedElement = null;
-    let isRestoringModalFocus = false;
-    let waitForReelPointerMove = false;
+    let activeReelPreview = null;
     let currentModalImages = [];
     let currentModalAlts = [];
     let currentModalTitle = '';
@@ -32,11 +32,7 @@ const siteHeader = document.getElementById('siteHeader');
       }
 
       const videoEl = source.querySelector('video');
-      if (videoEl?.getAttribute('src')) {
-        return videoEl.getAttribute('src');
-      }
-
-      return '';
+      return videoEl?.getAttribute('src') || '';
     }
 
     function isVideoFile(src) {
@@ -77,14 +73,14 @@ const siteHeader = document.getElementById('siteHeader');
     }
 
     function setModalGalleryMode(type, totalImages) {
-      const isMultiPageCardNews = type === 'cardnews' && totalImages > 1;
-
-      modalHeroMedia.classList.toggle('is-swipe-ready', isMultiPageCardNews);
-      modalThumbs.classList.toggle('is-hidden', !isMultiPageCardNews);
-      modalPrev.classList.toggle('is-hidden', !isMultiPageCardNews);
-      modalNext.classList.toggle('is-hidden', !isMultiPageCardNews);
-      modalPageIndicator.classList.toggle('is-hidden', !isMultiPageCardNews);
-      return isMultiPageCardNews;
+      const showThumbnails = detailTypesWithInfo.has(type) && totalImages > 1;
+      modalTouchStart = null;
+      modalHeroMedia.classList.toggle('is-swipe-ready', showThumbnails);
+      modalThumbs.classList.toggle('is-hidden', !showThumbnails);
+      modalPrev.classList.toggle('is-hidden', !showThumbnails);
+      modalNext.classList.toggle('is-hidden', !showThumbnails);
+      modalPageIndicator.classList.toggle('is-hidden', !showThumbnails);
+      return showThumbnails;
     }
 
     function renderModalBody(data) {
@@ -180,14 +176,6 @@ const siteHeader = document.getElementById('siteHeader');
       currentModalImages = [...data.images];
       currentModalAlts = data.alts;
 
-      if (data.type === 'poster' || data.type === 'banner') {
-        if (data.modalMedia) {
-          currentModalImages = [data.modalMedia];
-        } else if (!currentModalImages.length && data.primaryMedia) {
-          currentModalImages = [data.primaryMedia];
-        }
-      }
-
       if (!currentModalImages.length && data.primaryMedia) currentModalImages = [data.primaryMedia];
       currentModalIndex = 0;
       lastFocusedElement = source;
@@ -209,25 +197,14 @@ const siteHeader = document.getElementById('siteHeader');
     }
 
     function closeModal() {
+      busanReelVisibility.disconnect();
       modal.querySelectorAll('video').forEach((video) => video.pause());
       modalHeroMedia.querySelector('video')?.remove();
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('modal-open');
       setBackgroundInert(false);
-      if (lastFocusedElement) {
-        isRestoringModalFocus = true;
-        try {
-          const preview = lastFocusedElement.querySelector('video');
-          if (preview) {
-            preview.pause();
-            waitForReelPointerMove = true;
-          }
-          lastFocusedElement.focus();
-        } finally {
-          isRestoringModalFocus = false;
-        }
-      }
+      lastFocusedElement?.focus();
       modal.inert = true;
     }
 
@@ -295,6 +272,7 @@ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let motionPaused = motionPreference.matches;
 
 function setBackgroundInert(value) {
+  if (value) stopReelPreview();
   document.querySelectorAll('body > header, body > main, body > footer, .skip-link').forEach(el => el.inert = value);
 }
 function showDetail(trigger, {type, title, images, alts = [], info, headingCategory = ''}) {
@@ -310,9 +288,14 @@ function showDetail(trigger, {type, title, images, alts = [], info, headingCateg
   projectDetailCategory.hidden = !headingCategory;
   detailViewer.className = `detail-viewer detail-viewer--${type}`;
   detailViewer.append(projectDetailToolbar, projectGallery);
-  if (type === 'cardnews') {
+  if (detailTypesWithInfo.has(type)) {
     cardnewsInfo.replaceChildren(document.getElementById('projectCardnewsInfoTemplate').content.cloneNode(true));
     fillTemplateFields(cardnewsInfo, info);
+    if (modal.classList.contains('is-archive-detail')) {
+      cardnewsInfo.querySelector('[data-field="title"]').remove();
+      if (info.category === headingCategory) cardnewsInfo.querySelector('[data-field="category"]').remove();
+      if (!info.description?.trim()) cardnewsInfo.querySelector('.modal-summary-card').remove();
+    }
     const tools = cardnewsInfo.querySelector('[data-field="tools"]');
     if (info.tools) tools.replaceChildren(createProjectToolList(info.tools));
     const tags = cardnewsInfo.querySelector('[data-list="keywords"]');
@@ -377,7 +360,7 @@ function closeDetail() {
   if (activeProject < 0) {
     closeModal();
     modalDialog.hidden = false;
-    modal.classList.remove('is-archive-cardnews');
+    modal.classList.remove('is-archive-detail');
     return;
   }
   modalDialog.scrollTop = overviewScrollTop;
@@ -385,9 +368,43 @@ function closeDetail() {
 }
 document.getElementById('backToOverview').addEventListener('click', closeDetail);
 modalDynamicBody.addEventListener('click', event => {
+  const play = event.target.closest('[data-busan-reel-play]');
+  if (play) {
+    play.previousElementSibling.play().catch(() => {});
+    return;
+  }
   const trigger = event.target.closest('[data-project-detail]');
   if (trigger && activeProject >= 0) openProjectDetail(trigger);
 });
+const busanReelSelector = 'video[data-busan-reel]';
+const busanReelVisibility = new IntersectionObserver(entries => {
+  entries.forEach(({ target: video, isIntersecting }) => {
+    if (!isIntersecting && document.fullscreenElement !== video && !video.webkitDisplayingFullscreen) video.pause();
+  });
+}, { root: modalDialog, rootMargin: '-48px 0px 0px' });
+
+function pauseBusanReels(except) {
+  modalDynamicBody.querySelectorAll(busanReelSelector).forEach(video => {
+    if (video !== except) video.pause();
+  });
+}
+
+modalDynamicBody.addEventListener('play', ({ target: video }) => {
+  if (!video.matches(busanReelSelector)) return;
+  if (document.hidden || modalDialog.inert || !modal.classList.contains('is-open')) {
+    video.pause();
+    return;
+  }
+  pauseBusanReels(video);
+}, true);
+
+modalDynamicBody.addEventListener('playing', ({ target: video }) => {
+  if (!video.matches(busanReelSelector)) return;
+  const play = video.nextElementSibling;
+  if (document.activeElement === play) video.focus({ preventScroll: true });
+  play.hidden = true;
+}, true);
+
 function openProject(index, trigger) {
   activeProject = (index + projectRows.length) % projectRows.length;
   const row = projectRows[activeProject];
@@ -421,6 +438,7 @@ function openProject(index, trigger) {
   projectScope.hidden = false;
   viewerIndex.textContent = activeProject === 0 ? 'PERSONAL PROJECT' : 'TEAM PROJECT';
   document.getElementById('projectCount').textContent = `${activeProject + 1} / ${projectRows.length}`;
+  busanReelVisibility.disconnect();
   modal.querySelectorAll('video').forEach(video => video.pause());
   currentModalImages = [];
   currentModalAlts = [];
@@ -469,23 +487,28 @@ function openProject(index, trigger) {
   modalClose.focus({preventScroll:true});
   setBackgroundInert(true);
   modalDialog.scrollTop = 0;
+  modalDynamicBody.querySelectorAll(busanReelSelector).forEach(video => busanReelVisibility.observe(video));
 }
 function archiveOpen(card, trigger) {
   if (card.closest('.slider-track')?._dragState?.suppressClick) return;
   activeProject = -1;
   modal.classList.remove('is-project', 'theme-seamood', 'theme-select-busan');
-  if (card.dataset.modalType === 'cardnews') {
+  if (detailTypesWithInfo.has(card.dataset.modalType)) {
     const data = getCardData(card);
-    const {modalRole: category, projectTools: tools, detailKeywords: keywords, detailAuthor: author} = card.dataset;
+    const {modalRole: category, detailRole: role, projectTools: tools, detailKeywords: keywords, detailAuthor: author} = card.dataset;
+    const images = data.images.length ? data.images : [data.modalMedia || data.primaryMedia].filter(Boolean);
+    const alts = images.length === 1 && !data.alts[0] ? [card.querySelector(':scope > img')?.alt] : data.alts;
     lastFocusedElement = trigger;
     modalDynamicBody.replaceChildren();
     modalDialog.hidden = true;
-    modal.classList.add('is-archive-cardnews');
+    modal.classList.add('is-archive-detail');
     showArchiveModal();
     showDetail(trigger, {
       ...data,
+      images,
+      alts,
       headingCategory: category,
-      info: {category, title: data.title, description: data.description, tools, keywords, author}
+      info: {category, title: data.title, description: data.description, role, tools, keywords, author}
     });
     return;
   }
@@ -508,7 +531,7 @@ function archiveOpen(card, trigger) {
 document.querySelectorAll('[data-project-open]').forEach(button => button.addEventListener('click', () => openProject(Number(button.dataset.projectOpen), button)));
 document.getElementById('prevProject').addEventListener('click', () => openProject(activeProject - 1));
 document.getElementById('nextProject').addEventListener('click', () => openProject(activeProject + 1));
-document.querySelectorAll('.archive-item').forEach(card => {
+document.querySelectorAll('.archive-item[data-modal-type]').forEach(card => {
   if (card.matches('button')) card.setAttribute('aria-label', `${card.dataset.modalTitle} 상세 보기`);
   card.addEventListener('click', event => {
     const trigger = event.target.closest('button');
@@ -534,7 +557,7 @@ modalHeroMedia.addEventListener('touchend', event => {
 }, {passive:true});
 modalHeroMedia.addEventListener('touchcancel', () => { modalTouchStart = null; }, {passive:true});
 window.addEventListener('keydown', event => {
-  if (!modal.classList.contains('is-open')) return;
+  if (!modal.classList.contains('is-open') || document.fullscreenElement?.matches(busanReelSelector)) return;
   if (event.key === 'Escape') {event.preventDefault(); if (projectDetailOpen) closeDetail(); else closeModal();}
   if ((activeProject < 0 || projectDetailOpen) && event.key === 'ArrowLeft') {stepModalSlide(-1); applyMediaPreference();}
   if ((activeProject < 0 || projectDetailOpen) && event.key === 'ArrowRight') {stepModalSlide(1); applyMediaPreference();}
@@ -545,10 +568,32 @@ window.addEventListener('keydown', event => {
     if (!event.shiftKey && document.activeElement === last) {event.preventDefault(); first.focus();}
   }
 });
-const ambientVideoButtons = document.querySelectorAll('.ambient-video-toggle');
+const ambientVideoButtons = document.querySelectorAll('.ambient-video-toggle, .profile-playback-control');
 const pausedAmbientVideos = new WeakSet();
+const heroVideo = document.getElementById('heroVideo');
+let heroPausedForMotionPreference = false;
+
+// Reduced motion exposes native controls, which also need to preserve a user's pause.
+heroVideo.addEventListener('pause', () => {
+  if (heroVideo.controls && !heroPausedForMotionPreference) pausedAmbientVideos.add(heroVideo);
+  heroPausedForMotionPreference = false;
+});
+heroVideo.addEventListener('play', () => {
+  if (heroVideo.controls) pausedAmbientVideos.delete(heroVideo);
+});
+
 ambientVideoButtons.forEach(button => {
   const video = document.getElementById(button.getAttribute('aria-controls'));
+  if (video === heroVideo) {
+    video.addEventListener('click', () => {
+      if (!video.controls) button.focus({ preventScroll: true });
+    });
+  }
+  if (video.id === 'profileVideo') {
+    video.addEventListener('click', () => {
+      if (!video.controls) button.click();
+    });
+  }
   const updateLabel = () => button.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
   ['play', 'pause', 'ended'].forEach(event => video.addEventListener(event, updateLabel));
   button.addEventListener('click', () => {
@@ -568,14 +613,21 @@ ambientVideoButtons.forEach(button => {
 // One motion preference for both ambient films and optional archive hover playback.
 function applyMediaPreference() {
   ambientVideoButtons.forEach(button => {button.hidden = motionPaused;});
+  if (motionPaused) stopReelPreview();
   document.querySelectorAll('video').forEach(video => {
+    if (video.closest('.video-archive-film')) return;
     if (video.closest('.project-team-archive,.overview-image')) {
       video.autoplay = false;
       video.controls = !video.closest('.project-media-action');
       if (motionPaused) video.pause();
       return;
     }
-    if (motionPaused) {video.pause(); video.autoplay = false; video.controls = !video.closest('.archive-item');}
+    if (motionPaused) {
+      if (video === heroVideo && !video.paused) heroPausedForMotionPreference = true;
+      video.pause();
+      video.autoplay = false;
+      video.controls = !video.closest('.archive-item');
+    }
     else {
       video.controls = !!video.closest('.modal');
       if (video.closest('.hero,.profile-film,.modal.is-open') && !pausedAmbientVideos.has(video)) {
@@ -587,19 +639,41 @@ function applyMediaPreference() {
 }
 motionPreference.addEventListener('change', event => {motionPaused = event.matches; applyMediaPreference();});
 applyMediaPreference();
-document.querySelectorAll('.archive-item video').forEach(video => {
+
+function stopReelPreview(video = activeReelPreview) {
+  if (!video || video !== activeReelPreview) return;
+  activeReelPreview = null;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  stopReelPreview();
+  pauseBusanReels();
+});
+
+document.querySelectorAll('.archive-item video[data-preview-src]').forEach(video => {
   const card = video.closest('.archive-item');
-  const playPreview = () => {if (!motionPaused) video.play().catch(() => {});};
-  card.addEventListener('mouseenter', () => {if (!waitForReelPointerMove) playPreview();});
-  card.addEventListener('mousemove', event => {
-    // Closing the modal can restore hover without any pointer movement.
-    if (!waitForReelPointerMove || !(event.movementX || event.movementY)) return;
-    waitForReelPointerMove = false;
-    playPreview();
+  const playPreview = () => {
+    if (document.hidden || motionPaused || activeReelPreview === video || modal.classList.contains('is-open')) return;
+    stopReelPreview();
+    activeReelPreview = video;
+    video.src = video.dataset.previewSrc;
+    video.play().catch(() => {});
+  };
+  card.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') playPreview();
   });
-  card.addEventListener('mouseleave', () => video.pause());
-  card.addEventListener('focus', () => {if (!isRestoringModalFocus) playPreview();});
-  card.addEventListener('blur', () => video.pause());
+  card.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') stopReelPreview(video);
+  });
+  card.addEventListener('focus', () => {
+    if (card.matches(':focus-visible')) playPreview();
+  });
+  card.addEventListener('blur', () => stopReelPreview(video));
+  card.addEventListener('click', () => stopReelPreview(video));
 });
 // Compact mobile menu; closed links are removed from the keyboard sequence by CSS.
 const menuToggle = document.querySelector('.menu-toggle');
@@ -613,6 +687,15 @@ const desktopHover = matchMedia('(min-width: 761px) and (hover: hover) and (poin
 let previewNavLink = null;
 const heroSection = document.getElementById('hero');
 const navSections = [...document.querySelectorAll('#hero,#about,#branding,#works,#contact')];
+function getNavFragment() {
+  const section = navSections.find(section => section !== heroSection && location.hash === `#${section.id}`);
+  return section ? {section, visible: false} : null;
+}
+let navFragment = getNavFragment();
+function syncNavFragment() {
+  navFragment = getNavFragment();
+  updateNavIndicator();
+}
 function updateNavIndicator() {
   const root = document.documentElement;
   const scrollTop = window.scrollY;
@@ -620,12 +703,30 @@ function updateNavIndicator() {
   const scrollPadding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
   const headerBottom = siteHeader.getBoundingClientRect().bottom;
   // Match native anchor placement, including sections that reach the end of the page.
-  const currentSection = navSections.findLast(section => {
+  const navigationLineFor = section => {
     const scrollMargin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
-    const navigationLine = Math.max(headerBottom, scrollPadding + scrollMargin);
-    const sectionStart = scrollTop + section.getBoundingClientRect().top - navigationLine;
+    return Math.max(headerBottom, scrollPadding + scrollMargin);
+  };
+  let currentSection = navSections.findLast(section => {
+    const sectionStart = scrollTop + section.getBoundingClientRect().top - navigationLineFor(section);
     return Math.min(sectionStart, scrollEnd) <= scrollTop + 1;
   });
+  if (navFragment) {
+    const {section} = navFragment;
+    const {top, bottom} = section.getBoundingClientRect();
+    const pageTop = scrollTop + top;
+    const visible = top < root.clientHeight && bottom > headerBottom;
+    const belowLine = top > navigationLineFor(section) + 1;
+    const scrolledWithoutLayoutShift = Math.abs(pageTop - navFragment.pageTop) <= 1
+      && Math.abs(scrollTop - navFragment.scrollTop) > 1;
+    // A fragment can stay in view below the navigation line after earlier content expands.
+    if (navFragment.visible && scrolledWithoutLayoutShift && (!visible || (belowLine && scrollTop < navFragment.scrollTop))) {
+      navFragment = null;
+    } else {
+      if (visible && belowLine) currentSection = section;
+      Object.assign(navFragment, {visible, pageTop, scrollTop});
+    }
+  }
   navLinks.querySelectorAll('a').forEach(link => {
     if (link.hash === `#${currentSection?.id}`) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
@@ -653,13 +754,17 @@ const navResizeObserver = new ResizeObserver(updateHeader);
 [siteHeader, navLinks, ...navSections].forEach(element => navResizeObserver.observe(element));
 window.addEventListener('resize', updateHeader);
 document.fonts.ready.then(updateNavIndicator);
+window.addEventListener('hashchange', syncNavFragment);
 function setMenu(open) {
   navLinks.classList.toggle('is-open', open);
   menuToggle.setAttribute('aria-expanded', String(open));
   menuToggle.innerHTML = open ? 'CLOSE <span aria-hidden="true">−</span>' : 'MENU <span aria-hidden="true">+</span>';
 }
 menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
-navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', event => {
+  if (link.hash === location.hash && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    syncNavFragment();
+  }
   if (matchMedia('(max-width: 760px)').matches) {
     setMenu(false);
     const target = document.querySelector(link.hash);
@@ -678,6 +783,7 @@ function updateHeader() {
   siteHeader.classList.toggle('is-scrolled', heroSection.getBoundingClientRect().bottom <= 0);
   updateNavIndicator();
 }
+window.addEventListener('pageshow', updateHeader);
 window.addEventListener('scroll', updateHeader, {passive:true});
 updateHeader();
 modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
