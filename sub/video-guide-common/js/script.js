@@ -187,14 +187,14 @@
   const gallery = document.createElement('div');
   gallery.className = 'production-gallery modal-gallery';
   gallery.innerHTML = [
-    '<div class="production-gallery-stage modal-hero-media">',
-    '  <a class="production-gallery-image" aria-label="현재 페이지 크게 보기"><img width="1920" height="1358" alt=""></a>',
-    '</div>',
-    '<div class="production-gallery-controls">',
+    '<div class="guide-gallery-view">',
     '  <button class="modal-nav" type="button" data-step="-1" aria-label="이전 페이지">←</button>',
-    '  <span class="modal-page-indicator" aria-live="polite"></span>',
+    '  <div class="production-gallery-stage modal-hero-media" aria-label="가이드북 이미지 탐색">',
+    '    <a class="production-gallery-image" aria-label="현재 페이지 크게 보기"><img width="1920" height="1358" alt="" draggable="false"></a>',
+    '  </div>',
     '  <button class="modal-nav" type="button" data-step="1" aria-label="다음 페이지">→</button>',
     '</div>',
+    '<span class="modal-page-indicator" aria-live="polite"></span>',
   ].join('\n');
   const stage = gallery.querySelector('.production-gallery-stage');
   const opener = gallery.querySelector('.production-gallery-image');
@@ -206,11 +206,11 @@
   gallery.append(thumbs);
 
   const dialog = document.createElement('dialog');
-  dialog.className = 'production-gallery-dialog detail-viewer';
+  dialog.className = 'production-gallery-dialog detail-viewer video-guide-gallery-dialog';
   dialog.setAttribute('aria-label', '제작 가이드북 크게 보기');
   dialog.innerHTML = [
     '<div class="production-gallery-toolbar">',
-    '  <button type="button" class="text-link" data-zoom aria-pressed="false">원본 크기</button>',
+    '  <button type="button" class="text-link" data-zoom aria-label="이미지 확대" aria-pressed="false">+</button>',
     '  <button type="button" class="text-link" data-close aria-label="가이드북 크게 보기 닫기">×</button>',
     '</div>',
   ].join('\n');
@@ -220,13 +220,18 @@
   const close = dialog.querySelector('[data-close]');
   let current = 0;
   let openedFrom;
+  let press;
+  let dragged = false;
 
   function setZoom(enabled) {
     gallery.classList.toggle('is-zoomed', enabled);
     zoom.setAttribute('aria-pressed', String(enabled));
     if (enabled) stage.tabIndex = 0;
     else stage.removeAttribute('tabindex');
-    zoom.textContent = enabled ? '화면에 맞춤' : '원본 크기';
+    zoom.textContent = enabled ? '−' : '+';
+    zoom.setAttribute('aria-label', enabled ? '이미지 축소' : '이미지 확대');
+    opener.setAttribute('aria-label', enabled ? '현재 페이지 화면에 맞춤' : '현재 페이지 크게 보기');
+    if (enabled) stage.style.setProperty('--guide-zoom-width', Math.max(image.naturalWidth || 1920, stage.clientWidth * 1.5) + 'px');
     stage.scrollTop = 0;
     stage.scrollLeft = 0;
   }
@@ -268,14 +273,45 @@
       event.preventDefault();
       openedFrom = sheet;
       dialog.showModal();
+      thumbs.querySelectorAll('img[loading="lazy"]').forEach(thumb => { thumb.loading = 'eager'; });
       show(index);
       close.focus();
     });
   });
   opener.addEventListener('click', event => {
     event.preventDefault();
+    if (event.detail && dragged) return;
     setZoom(!gallery.classList.contains('is-zoomed'));
   });
+  opener.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    dragged = false;
+    press = {id: event.pointerId, x: event.clientX, y: event.clientY, left: stage.scrollLeft, top: stage.scrollTop};
+    if (event.pointerType === 'mouse' && gallery.classList.contains('is-zoomed')) opener.setPointerCapture(event.pointerId);
+  });
+  opener.addEventListener('pointermove', event => {
+    if (press?.id !== event.pointerId || event.pointerType !== 'mouse' || !gallery.classList.contains('is-zoomed')) return;
+    const dx = event.clientX - press.x;
+    const dy = event.clientY - press.y;
+    if (!dragged && Math.hypot(dx, dy) < 5) return;
+    dragged = true;
+    opener.classList.add('is-dragging');
+    stage.scrollTo(press.left - dx, press.top - dy);
+  });
+  function endPointer(event) {
+    if (press?.id !== event.pointerId) return;
+    const dx = event.clientX - press.x;
+    const dy = event.clientY - press.y;
+    press = null;
+    opener.classList.remove('is-dragging');
+    if (event.type === 'pointerup' && event.pointerType === 'touch' && !gallery.classList.contains('is-zoomed') &&
+      Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+      dragged = true;
+      show(current + (dx < 0 ? 1 : -1));
+    }
+  }
+  opener.addEventListener('pointerup', endPointer);
+  opener.addEventListener('pointercancel', endPointer);
   zoom.addEventListener('click', () => setZoom(!gallery.classList.contains('is-zoomed')));
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
