@@ -4537,24 +4537,6 @@ main > #works.archive .archive-node {
 }
 
 /* Contact */
-main > #contact.contact {
-  padding-block: 76px 40px;
-}
-
-#contact .site-footer {
-  margin-top: 76px;
-}
-
-@media (max-width: 760px) {
-  main > #contact.contact {
-    padding-block: calc(var(--master-label-end) - var(--editorial-title-line)) 24px;
-  }
-
-  #contact .site-footer {
-    margin-top: 40px;
-  }
-}
-
 main > #contact.contact::before,
 main > #contact.contact::after {
   display: block;
