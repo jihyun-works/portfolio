@@ -222,6 +222,13 @@
   let openedFrom;
   let press;
   let dragged = false;
+  const pageRatio = Number(image.getAttribute('width')) / Number(image.getAttribute('height'));
+  function fitDialog(height) {
+    dialog.style.setProperty('--guide-fit-width', Math.ceil(height * pageRatio) + 'px');
+  }
+  const fitObserver = new ResizeObserver(([entry]) => {
+    if (dialog.open) fitDialog(entry.contentRect.height);
+  });
 
   function setZoom(enabled) {
     gallery.classList.toggle('is-zoomed', enabled);
@@ -275,6 +282,8 @@
       dialog.showModal();
       thumbs.querySelectorAll('img[loading="lazy"]').forEach(thumb => { thumb.loading = 'eager'; });
       show(index);
+      fitDialog(stage.clientHeight + 1);
+      fitObserver.observe(stage);
       close.focus();
     });
   });
@@ -315,6 +324,7 @@
   zoom.addEventListener('click', () => setZoom(!gallery.classList.contains('is-zoomed')));
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    fitObserver.disconnect();
     setZoom(false);
     openedFrom?.focus({preventScroll: true});
   });
