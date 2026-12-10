@@ -1045,6 +1045,31 @@ function wrapMotionText(element, className) {
   });
 }
 document.querySelectorAll('.project-open,.contact-links a').forEach(el => wrapMotionText(el, 'motion-link-text'));
+
+const contactEmail = document.querySelector('#contact .contact-email');
+if (contactEmail) {
+  const link = contactEmail.querySelector('a[href^="mailto:"]');
+  const button = contactEmail.querySelector('.contact-email-copy');
+  const status = contactEmail.querySelector('.contact-email-status');
+  let resetFeedback;
+  button.addEventListener('click', async () => {
+    const address = decodeURIComponent(link.getAttribute('href').slice('mailto:'.length).split('?')[0]);
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(address);
+      copied = true;
+    } catch {
+      // Clipboard access can be unavailable or denied.
+    }
+    clearTimeout(resetFeedback);
+    button.classList.toggle('is-copied', copied);
+    status.textContent = copied ? '복사되었습니다!' : `복사하지 못했습니다. 이메일 주소: ${address}`;
+    resetFeedback = setTimeout(() => {
+      button.classList.remove('is-copied');
+      status.textContent = '';
+    }, copied ? 2000 : 5000);
+  });
+}
 document.querySelectorAll('[data-rail-step]').forEach(el => wrapMotionText(el, 'rail-arrow'));
 const contactLabel = document.getElementById('contactLabel');
 // Match the other numbered labels without changing its visible text.

@@ -4563,6 +4563,65 @@ main > #contact.contact .contact-orb {
 #contact .contact-links a > span:last-child,
 #contact .contact-title > span { color: var(--prism-action); }
 
+#contact .contact-email {
+  position: relative;
+}
+
+#contact .contact-email-copy {
+  position: absolute;
+  inset-block-start: calc(50% - 8px);
+  inset-inline-end: 22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--prism-action);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+#contact .contact-email-copy svg {
+  width: 1em;
+  height: 1em;
+  font-size: var(--fs-caption);
+}
+
+#contact .contact-email-copy [data-copy-check],
+#contact .contact-email-copy.is-copied [data-copy-icon] {
+  display: none;
+}
+
+#contact .contact-email-copy.is-copied [data-copy-check] {
+  display: block;
+}
+
+#contact .contact-email-status {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  color: var(--prism-ink);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+#contact .contact-email-status:not(:empty) {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--prism-surface-subtle);
+}
+
+@media (max-width: 760px) {
+  #contact .contact-email-copy {
+    inset-block-start: calc(50% - 7px);
+  }
+}
+
 /* Replace the Work button's decorative slot with equal inline padding. */
 #branding .project-card .project-open {
   justify-content: center;
