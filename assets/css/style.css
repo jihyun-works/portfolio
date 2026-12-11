@@ -4751,22 +4751,22 @@ main > #contact.contact .contact-orb {
   padding-block: 4px 8px;
 }
 
-#portfolioModal .detail-viewer--bokcrumb #modalHeroMedia > img {
+#portfolioModal .detail-viewer--portrait-cardnews #modalHeroMedia > img {
   width: 100%;
   max-height: none;
   aspect-ratio: 4 / 5;
 }
 
-.detail-viewer--bokcrumb .modal-summary-card p {
+.detail-viewer--portrait-cardnews .modal-summary-card p {
   white-space: pre-line;
 }
 
 @media (min-width: 761px) {
-  .detail-viewer.detail-viewer--bokcrumb {
+  .detail-viewer.detail-viewer--portrait-cardnews {
     width: min(94vw, 960px);
   }
 
-  .detail-viewer--cardnews.detail-viewer--bokcrumb .cardnews-content {
+  .detail-viewer--cardnews.detail-viewer--portrait-cardnews .cardnews-content {
     grid-template-columns: minmax(0, min(56%, calc((88dvh - 218px) * .8))) minmax(0, 1fr);
   }
 }

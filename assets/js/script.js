@@ -488,7 +488,7 @@ function showDetail(trigger, {type, title, images, alts = [], info, headingCateg
   projectDetailCategory.hidden = !headingCategory;
   detailViewer.className = `detail-viewer detail-viewer--${type}`;
   detailViewer.classList.toggle('detail-viewer--poster-editorial', Boolean(editorialTemplate));
-  detailViewer.classList.toggle('detail-viewer--bokcrumb', trigger.dataset.modalLayout === 'bokcrumb');
+  detailViewer.classList.toggle('detail-viewer--portrait-cardnews', trigger.dataset.modalLayout === 'portrait-cardnews');
   projectDetailTitle.closest('.project-detail-heading').classList.toggle('sr-only', Boolean(editorialTemplate));
   detailViewer.append(projectDetailToolbar, projectGallery);
   if (editorialTemplate) {
