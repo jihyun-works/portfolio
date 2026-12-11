@@ -708,11 +708,11 @@ dd {
   pointer-events: none;
 }
 
-.archive-graphics .archive-item[data-editorial-template] {
+.archive-graphics .archive-item:is([data-editorial-template], [data-modal-type="cardnews"]) {
   grid-template-rows: auto minmax(0, 1fr);
 }
 
-.archive-graphics .archive-item[data-editorial-template] .archive-overlay {
+.archive-graphics .archive-item:is([data-editorial-template], [data-modal-type="cardnews"]) .archive-overlay {
   min-height: 0;
 }
 
@@ -4749,6 +4749,26 @@ main > #contact.contact .contact-orb {
 
 #portfolioModal.is-archive-detail .modal-summary-card {
   padding-block: 4px 8px;
+}
+
+#portfolioModal .detail-viewer--bokcrumb #modalHeroMedia > img {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 4 / 5;
+}
+
+.detail-viewer--bokcrumb .modal-summary-card p {
+  white-space: pre-line;
+}
+
+@media (min-width: 761px) {
+  .detail-viewer.detail-viewer--bokcrumb {
+    width: min(94vw, 960px);
+  }
+
+  .detail-viewer--cardnews.detail-viewer--bokcrumb .cardnews-content {
+    grid-template-columns: minmax(0, min(56%, calc((88dvh - 218px) * .8))) minmax(0, 1fr);
+  }
 }
 
 .detail-viewer.detail-viewer--poster-editorial {

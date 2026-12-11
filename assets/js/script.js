@@ -488,6 +488,7 @@ function showDetail(trigger, {type, title, images, alts = [], info, headingCateg
   projectDetailCategory.hidden = !headingCategory;
   detailViewer.className = `detail-viewer detail-viewer--${type}`;
   detailViewer.classList.toggle('detail-viewer--poster-editorial', Boolean(editorialTemplate));
+  detailViewer.classList.toggle('detail-viewer--bokcrumb', trigger.dataset.modalLayout === 'bokcrumb');
   projectDetailTitle.closest('.project-detail-heading').classList.toggle('sr-only', Boolean(editorialTemplate));
   detailViewer.append(projectDetailToolbar, projectGallery);
   if (editorialTemplate) {
@@ -716,7 +717,7 @@ function archiveOpen(card, trigger) {
       images,
       alts,
       editorialTemplate: document.getElementById(card.dataset.editorialTemplate || ''),
-      headingCategory: category,
+      headingCategory: card.dataset.modalHeadingCategory || category,
       info: {category, title: data.title, description: data.description, role, tools, keywords, author}
     });
     return;
